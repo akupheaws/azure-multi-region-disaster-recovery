@@ -16,22 +16,7 @@ Open [the local storefront](http://127.0.0.1:3000). Browse or search the collect
 
 ## Architecture
 
-~~~mermaid
-flowchart LR
-    C["Shopper"] -. "DNS lookup" .-> T["Traffic Manager<br/>Priority"]
-    C -->|"HTTPS to selected region"| A["East US 2 Web App"]
-    C -->|"HTTPS after failover"| B["Central US Web App"]
-    T -. "Regional health probe" .-> A
-    T -. "Regional health probe" .-> B
-    A -->|"VNet integration"| AL["East internal Standard LB"]
-    B -->|"VNet integration"| BL["Central internal Standard LB"]
-    AL --> AV["Private checkout VM Scale Set"]
-    BL --> BV["Private checkout VM Scale Set"]
-    AV --> F["SQL read/write listener<br/>Private endpoints"]
-    BV --> F
-    F --> SQL["Current SQL writer"]
-    SQL -->|"Async geo-replication"| R["SQL replica in the other region"]
-~~~
+[![Northline Supply multi-region Azure architecture](docs/northline-azure-architecture.png)](docs/northline-azure-architecture.png)
 
 - **Traffic Manager** selects a Web App through DNS. The browser makes the HTTPS request directly to the selected Web App.
 - **Azure Standard Load Balancer** sends private checkout traffic to healthy VMs within a region. App Service balances and scales its own workers independently.
