@@ -4,9 +4,11 @@ Use this sequence for a new lab in the Azure subscription you intend to bill. Ke
 
 ## 1. Prepare the repository and Azure subscription
 
-Publish the project to `akupheaws/azure-multi-region-disaster-recovery` and protect its `main` branch. The four Azure workflows only run from that branch. Pick a globally unique project prefix. For the full DNS failover drill, also prepare a public HTTPS subdomain and a certificate that covers it.
+Publish the project to `akupheaws/azure-multi-region-disaster-recovery` and protect its `main` branch. The Azure workflows run from that branch. Pick a globally unique project prefix. For the full DNS failover drill, also prepare a public HTTPS subdomain and a certificate that covers it.
 
 In the Azure lab subscription, confirm the workload SKUs and VM quotas in East US 2 and Central US. The defaults include Premium App Service workers, VM Scale Sets, NAT gateways, and two provisioned SQL databases. Verify that Encryption at Host is registered in the subscription. The operator running the bootstrap needs permission to create resources, register the required Azure providers, and assign the scoped roles.
+
+The CLI checks below are optional. You can also verify the subscription and feature in the Azure portal.
 
 ~~~bash
 az login
@@ -17,9 +19,24 @@ repo='akupheaws/azure-multi-region-disaster-recovery'
 gh api "repos/$repo" --jq '{repository: .full_name, owner_id: .owner.id, repository_id: .id}'
 ~~~
 
-This repository was created after July 15, 2026 and uses GitHub’s immutable default OIDC subject format. The bootstrap example includes its owner and repository IDs. When reusing the project in another repository, enter that repository’s name and IDs. For an older repository using classic subjects, omit `github_immutable_ids`. [GitHub OIDC subject formats](https://docs.github.com/en/actions/reference/security/oidc#immutable-subject-claims)
+This repository was created after July 15, 2026 and uses GitHub’s immutable default OIDC subject format. The workflow reads the owner and repository IDs from GitHub. For a terminal bootstrap, the example includes those IDs. When reusing the terminal path in another repository, enter that repository’s name and IDs. For an older repository using classic subjects, omit `github_immutable_ids` in your terminal bootstrap inputs. [GitHub OIDC subject formats](https://docs.github.com/en/actions/reference/security/oidc#immutable-subject-claims)
 
 ## 2. Bootstrap Azure identity and state
+
+### From GitHub Actions
+
+1. In GitHub Settings, create the `azure-lab-bootstrap` environment. Restrict it to `main` and set a required reviewer. Create a dedicated Azure managed identity or Entra application for this environment, then add a federated credential with issuer `https://token.actions.githubusercontent.com`, audience `api://AzureADTokenExchange`, and the subject below. [GitHub environments](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments) · [Azure OIDC federation](https://learn.microsoft.com/en-us/azure/developer/github/connect-from-azure-openid-connect)
+
+   ~~~text
+   repo:akupheaws@198285965/azure-multi-region-disaster-recovery@1475764287:environment:azure-lab-bootstrap
+   ~~~
+
+2. In the lab subscription, grant the bootstrap identity Contributor and Role Based Access Control Administrator. Limit its role assignments to Reader, Contributor, and Storage Blob Data Contributor for service principals. The bootstrap uses these roles for the plan and apply identities it creates. [Azure role delegation](https://learn.microsoft.com/en-us/azure/role-based-access-control/delegate-role-assignments-portal)
+3. Use an existing Azure storage account with a private `bootstrap-state` container and grant the bootstrap identity Storage Blob Data Contributor on that container. The Blob endpoint must be reachable by the GitHub-hosted runner. The workflow stores bootstrap state at `github/1475764287/ci-bootstrap.tfstate`. Use a storage account separate from the `<prefix>state` workload account created by Terraform. For an existing terminal bootstrap, migrate its state to this backend and key before running the workflow. [Terraform Azure Blob backend](https://developer.hashicorp.com/terraform/language/backend/azurerm) · [Terraform backend migration](https://developer.hashicorp.com/terraform/language/backend#changing-configuration)
+4. In the `azure-lab-bootstrap` environment variables, set `AZURE_BOOTSTRAP_CLIENT_ID` to the bootstrap identity's client ID and `AZURE_BOOTSTRAP_STATE_ACCOUNT` to the existing state account name. Set `AZURE_SUBSCRIPTION_ID` as a repository variable. Set `AZURE_TENANT_ID` if your tenant differs from the default in the workflow.
+5. Open **Actions → Bootstrap Azure CI**, run it from `main`, and enter your lab prefix. Review the plan from the first run, then dispatch again with the same prefix and **Apply the bootstrap plan after generating it** selected. This dispatch generates and applies a fresh plan. Copy the repository variables and the `azure-lab-plan` client ID from the successful run summary, then continue to step 3.
+
+### From your terminal
 
 ~~~bash
 cp infra/ci-bootstrap/terraform.tfvars.example infra/ci-bootstrap/terraform.tfvars
@@ -32,7 +49,7 @@ terraform -chdir=infra/ci-bootstrap output -json repository_variables
 terraform -chdir=infra/ci-bootstrap output -json environment_client_ids
 ~~~
 
-Securely back up the local bootstrap state. The workload state is stored remotely in the `tfstate` container. Saved plans go to a separate `tfplans` container and are subject to a three-day expiration policy. Both containers use Entra authorization and Azure Blob encryption. GitHub-hosted runners reach the storage endpoint over HTTPS. The bootstrap disables anonymous access and storage account keys and sends blob read, write, and delete events to its own Log Analytics workspace. [Terraform Azure Blob backend](https://developer.hashicorp.com/terraform/language/backend/azurerm) · [Azure Blob Storage monitoring](https://learn.microsoft.com/en-us/azure/storage/blobs/monitor-blob-storage-reference)
+Securely back up the local bootstrap state when you use the terminal path. Both paths create the `tfstate` container for workload state and the `tfplans` container for saved plans. Saved plans expire after three days. Both containers use Entra authorization and Azure Blob encryption. GitHub-hosted runners reach the storage endpoint over HTTPS. The bootstrap disables anonymous access and storage account keys and sends blob read, write, and delete events to its own Log Analytics workspace. [Terraform Azure Blob backend](https://developer.hashicorp.com/terraform/language/backend/azurerm) · [Azure Blob Storage monitoring](https://learn.microsoft.com/en-us/azure/storage/blobs/monitor-blob-storage-reference)
 
 Start this pipeline with a fresh prefix and workload state. An existing standalone deployment needs an explicit state and resource group ownership migration before switching modes.
 
