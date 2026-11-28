@@ -9,8 +9,13 @@ case "$scenario" in single-api-vm|regional-checkout|planned-sql) ;; *) echo 'Sel
 : "${LAB_WRITE_KEY:?Set the Azure lab checkout code}"
 [[ "$LAB_PUBLIC_HOST" =~ ^[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?$ && "$LAB_PUBLIC_HOST" == *.* ]]
 if [[ -n "${TF_VAR_write_access_sha256:-}" ]]; then
-  actual=$(printf '%s' "$LAB_WRITE_KEY" | openssl dgst -sha256 | awk '{print $NF}')
-  [[ "$actual" == "$TF_VAR_write_access_sha256" ]]
+  # Use string anchors so an internal line break still fails the comparison.
+  expected_hash=$(jq -nr --arg digest "$TF_VAR_write_access_sha256" '$digest | gsub("\\A\\s+|\\s+\\z"; "")')
+  actual_hash=$(printf '%s' "$LAB_WRITE_KEY" | openssl dgst -sha256 | awk '{print $NF}')
+  if [[ "$actual_hash" != "$expected_hash" ]]; then
+    echo 'LAB_WRITE_KEY does not match the provisioned hash.' >&2
+    exit 1
+  fi
 fi
 public_url="https://$LAB_PUBLIC_HOST"
 

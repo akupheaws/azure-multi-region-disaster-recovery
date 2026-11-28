@@ -21,7 +21,7 @@ variable "write_access_sha256" {
   type        = string
   description = "Lowercase SHA-256 digest of the random code used for Azure demo orders."
   validation {
-    condition     = can(regex("^[0-9a-f]{64}$", var.write_access_sha256))
+    condition     = can(regex("^[0-9a-f]{64}$", trimspace(var.write_access_sha256)))
     error_message = "Provide a lowercase SHA-256 digest."
   }
 }

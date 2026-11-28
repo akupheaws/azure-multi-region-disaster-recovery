@@ -7,7 +7,8 @@ if (!/^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+azurewebsites\.net$/i.test(host ?? 
   throw new Error('Supply the Azure Web App hostname, expected region, and LAB_WRITE_KEY.');
 }
 if (process.env.TF_VAR_write_access_sha256) {
-  if (createHash('sha256').update(key).digest('hex') !== process.env.TF_VAR_write_access_sha256) {
+  const expectedHash = process.env.TF_VAR_write_access_sha256.trim();
+  if (createHash('sha256').update(key).digest('hex') !== expectedHash) {
     throw new Error('LAB_WRITE_KEY does not match the provisioned hash.');
   }
 }

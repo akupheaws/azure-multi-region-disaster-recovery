@@ -8,7 +8,7 @@ variables {
   subscription_id     = "11111111-1111-4111-8111-111111111111"
   prefix              = "northlinetest"
   ssh_public_key      = "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQD5RMB9jF23lrAL3W/iimCM1XIA5Z5gF76E3U3ZX4pj07U0pwkLCUmgMugwsCELrXdhhCtzYv3vgae17aPwZDrvstqE1QPRYM4o1H+m14XfncMtH0tEJI3F6EQBFhTzj1yUjR5o3QkO25/XahLu55HAUFLiBwd/kzW4G2um9OzcmaeH3AQBM+Ev+pR2BlcB4yL+4rRw0XI7TQCdEF3QefmTHuPswL9JCiPGGUg8BPg0WeawzvWNgPlHxSCyrjN6B/SsYvE4tG4MJEXmfsomCwLNjMVdEYBP2ZJPatsGsmNrhQ11lOnmpL+AhIL3pJeCN0rAl4F73fRXx0QlS+vDEP8e0JE1175LQNajVCezBcqnhTifyt1Fld/9pSJbvqfZ06ppj8O2UYD92YKPYwLYOSKr3nSNbz+F9hIOxW5H865whx0I3Kw21u7rh2E1yDy7rYNxDeLBPvpFsoijksz2ffPpr10zyT56aXLPxxKfqGJ4FK8AFeNYh9WTZ0MRxZjZuZk= terraform-mock-fixture"
-  write_access_sha256 = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  write_access_sha256 = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\r\n"
 }
 
 run "two_private_database_paths_and_priority_failover" {

@@ -48,7 +48,7 @@ module "region" {
   address_space          = each.value.cidr
   sql_source_cidrs       = [for region in local.regions : cidrsubnet(region.cidr, 10, 4)]
   ssh_public_key         = var.ssh_public_key
-  write_access_sha256    = var.write_access_sha256
+  write_access_sha256    = trimspace(var.write_access_sha256)
   sql_host               = local.sql_listener
   sql_database           = local.database_name
   vm_size                = var.vm_size
