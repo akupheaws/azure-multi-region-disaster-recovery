@@ -96,9 +96,9 @@ jobs:
         shell: bash
         run: |
           {
-            printf '## Repository variables\n\n```json\n'
+            printf '## Repository variables\n\n~~~json\n'
             terraform -chdir=infra/ci-bootstrap output -json repository_variables
-            printf '```\n\n## Environment client IDs\n\n```json\n'
+            printf '~~~\n\n## Environment client IDs\n\n~~~json\n'
             terraform -chdir=infra/ci-bootstrap output -json environment_client_ids
-            printf '```\n'
+            printf '~~~\n'
           } >> "$GITHUB_STEP_SUMMARY"
