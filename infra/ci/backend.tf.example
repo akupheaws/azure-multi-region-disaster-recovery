@@ -1,0 +1,8 @@
+terraform {
+  backend "azurerm" {
+    use_azuread_auth = true
+    use_oidc         = true
+    use_cli          = false
+    container_name   = "tfstate"
+  }
+}

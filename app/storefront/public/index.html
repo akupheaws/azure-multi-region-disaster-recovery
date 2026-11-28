@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="Shop Northline Supply's collection of desk audio, keyboards, and accessories.">
+  <title>Northline Supply — Black Friday</title>
+  <link rel="stylesheet" href="/store.css?v=shop-3">
+  <script src="/store.js?v=shop-2" type="module"></script>
+</head>
+<body>
+  <a class="skip" href="#shop">Skip to products</a>
+  <a class="announcement" href="#shop">Black Friday event <span aria-hidden="true">·</span> Up to 38% off <span aria-hidden="true">↗</span></a>
+  <header class="site-header">
+    <div class="wide header-inner">
+      <a class="brand" href="/" aria-label="Northline Supply home">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="brand-name">NORTHLINE <span>SUPPLY</span></span>
+      </a>
+      <nav aria-label="Main navigation">
+        <a href="#shop" data-category="All">Shop all</a>
+        <a href="#shop" data-category="Audio">Audio</a>
+        <a href="#shop" data-category="Keyboards">Keyboards</a>
+        <a href="#shop" data-category="Desk gear">Desk gear</a>
+      </nav>
+      <div class="header-actions">
+        <button class="header-search" type="button" id="show-search" aria-label="Search products"><i class="search-icon" aria-hidden="true"></i> <span>Search</span></button>
+        <button class="bag-trigger" type="button" id="show-bag" aria-haspopup="dialog"><i class="bag-icon" aria-hidden="true"></i> <span>Bag</span> <strong id="bag-count">0</strong></button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="wide hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="event-label"><span aria-hidden="true"></span> Desk gear sale</p>
+        <h1 id="hero-title">Black<br> <em>Friday.</em></h1>
+        <p class="intro">Save on headphones, keyboards, and everyday desk essentials.</p>
+        <a class="primary hero-cta" href="#shop">Shop Black Friday <span aria-hidden="true">↗</span></a>
+      </div>
+      <img class="hero-photo" src="/hardware.jpg?v=shop-2" alt="A graphite keyboard, wireless mouse and black headphones in a warm studio setting" width="1510" height="850" fetchpriority="high">
+    </section>
+
+    <section class="wide shop" id="shop" aria-labelledby="shop-title">
+      <div class="shop-heading">
+        <div>
+          <h2 id="shop-title">Shop Black Friday</h2>
+          <p id="results">Loading products…</p>
+        </div>
+        <label class="sort">
+          <span>Sort by</span>
+          <select id="sort" name="sort">
+            <option value="featured">Featured</option>
+            <option value="price-up">Price, low to high</option>
+            <option value="price-down">Price, high to low</option>
+          </select>
+        </label>
+      </div>
+      <div class="shop-tools">
+        <div class="categories" aria-label="Filter products">
+          <button type="button" data-category="All" aria-pressed="true">All products</button>
+          <button type="button" data-category="Audio" aria-pressed="false">Audio</button>
+          <button type="button" data-category="Keyboards" aria-pressed="false">Keyboards</button>
+          <button type="button" data-category="Desk gear" aria-pressed="false">Desk gear</button>
+        </div>
+        <form class="catalog-search" id="search-form" role="search">
+          <i class="search-icon" aria-hidden="true"></i>
+          <input id="catalog-query" type="search" maxlength="80" aria-label="Search the catalog" placeholder="Search gear">
+        </form>
+      </div>
+      <div class="products" id="products"></div>
+      <div class="empty" id="empty-products" hidden>
+        <h3>No products found</h3>
+        <p>Try a different search or category.</p>
+        <button class="outline" type="button" id="clear-filters">Clear filters</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wide footer-inner">
+      <div class="footer-brand">
+        <a class="brand" href="/" aria-label="Northline Supply home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span class="brand-name">NORTHLINE <span>SUPPLY</span></span></a>
+        <p>Demo store. Checkout places test orders.</p>
+      </div>
+      <details id="service">
+        <summary>Service status</summary>
+        <dl>
+          <div><dt>Storefront region</dt><dd id="store-region">Checking…</dd></div>
+          <div><dt>Checkout API</dt><dd id="api-state">Checking…</dd></div>
+          <div><dt>Order writes</dt><dd id="writer-state">Checking…</dd></div>
+        </dl>
+      </details>
+    </div>
+  </footer>
+
+  <dialog class="product-dialog" id="product-dialog" aria-labelledby="detail-title">
+    <button class="icon-button close" type="button" data-close aria-label="Close product view">×</button>
+    <div class="detail-grid">
+      <img id="detail-image" alt="" width="554" height="558">
+      <div class="detail-info">
+        <p class="category-label" id="detail-category"></p>
+        <h2 id="detail-title"></h2>
+        <p id="detail-description"></p>
+        <p class="finish"><span>Finish</span> <strong id="detail-finish"></strong></p>
+        <div class="prices" id="detail-prices"></div>
+        <button class="primary" type="button" id="detail-add">Add to bag <span aria-hidden="true">＋</span></button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="drawer" id="bag-dialog" aria-labelledby="bag-title">
+    <header class="drawer-header">
+      <h2 id="bag-title">Shopping bag</h2>
+      <button class="icon-button close" type="button" data-close aria-label="Close shopping bag">×</button>
+    </header>
+    <div class="drawer-content">
+      <section id="bag-step">
+        <p id="bag-empty" class="bag-empty" hidden>Your bag is empty.</p>
+        <div id="bag-items"></div>
+      </section>
+      <section id="checkout-step" hidden>
+        <button class="text-button" id="edit-bag" type="button">← Edit bag</button>
+        <p class="order-note">Review your items and place a test order. No payment is collected.</p>
+        <div id="checkout-items" class="review-items"></div>
+        <form id="order-form">
+          <label class="access" id="access-field" hidden>
+            Lab access code
+            <input id="access-code" type="password" autocomplete="off" maxlength="256">
+          </label>
+        </form>
+      </section>
+      <section id="receipt-step" hidden>
+        <div class="confirmed" aria-hidden="true">✓</div>
+        <h3>Thanks for your order.</h3>
+        <p id="receipt-summary" class="order-note"></p>
+        <dl class="receipt">
+          <div><dt>Order ID</dt><dd id="receipt-id"></dd></div>
+          <div><dt>Served by</dt><dd id="receipt-region"></dd></div>
+          <div><dt>API instance</dt><dd id="receipt-instance"></dd></div>
+        </dl>
+      </section>
+    </div>
+    <div class="drawer-footer">
+      <p id="bag-status" class="bag-status" role="status" hidden></p>
+      <div class="totals" id="totals">
+        <p><span>Sale savings</span><strong id="saved">$0</strong></p>
+        <p><span>Subtotal</span><strong id="subtotal">$0</strong></p>
+      </div>
+      <button class="primary full" id="start-checkout" type="button">Continue to checkout <span aria-hidden="true">→</span></button>
+      <button class="primary full" id="place-order" type="submit" form="order-form" hidden>Place test order <span aria-hidden="true">→</span></button>
+      <button class="primary full" id="continue-shopping" type="button" hidden>Continue shopping <span aria-hidden="true">→</span></button>
+    </div>
+  </dialog>
+  <p class="toast" id="toast" role="status" hidden></p>
+</body>
+</html>
