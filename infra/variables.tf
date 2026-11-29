@@ -35,7 +35,21 @@ variable "bootstrap_sql" {
 variable "vm_size" {
   type        = string
   default     = "Standard_D2s_v6"
-  description = "VM size for the checkout API and temporary bootstrap VM."
+  description = "Default VM size for the checkout API and temporary bootstrap VM."
+}
+
+variable "vm_size_overrides" {
+  type        = map(string)
+  default     = {}
+  description = "VM size overrides keyed by deployment region. The SQL initialization VM uses the East US 2 size."
+
+  validation {
+    condition = alltrue([
+      for region, size in var.vm_size_overrides :
+      contains(["eastus2", "centralus"], region) && can(regex("(?i)^Standard_[a-z0-9_]+$", size))
+    ])
+    error_message = "Use eastus2 or centralus as the key and an Azure Standard VM size as the value."
+  }
 }
 
 variable "sql_sku" {

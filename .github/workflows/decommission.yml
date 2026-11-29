@@ -62,6 +62,7 @@ jobs:
         id: plan
         env:
           CONFIRM_LAB_REMOVAL: ${{ inputs.confirm_lab_removal }}
+          TF_VAR_vm_size_overrides: ${{ vars.LAB_VM_SIZES || '{}' }}
         run: ./scripts/ci-terraform.sh plan decommission
 
   apply:

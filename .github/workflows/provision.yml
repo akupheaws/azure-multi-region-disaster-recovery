@@ -62,6 +62,7 @@ jobs:
         id: plan
         env:
           BOOTSTRAP_SQL: ${{ inputs.bootstrap_sql }}
+          TF_VAR_vm_size_overrides: ${{ vars.LAB_VM_SIZES || '{}' }}
         run: ./scripts/ci-terraform.sh plan provision "$BOOTSTRAP_SQL"
 
   apply:

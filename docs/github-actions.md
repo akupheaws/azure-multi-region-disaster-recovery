@@ -8,9 +8,13 @@ Publish the project to `akupheaws/azure-multi-region-disaster-recovery` and prot
 
 In the Azure lab subscription, confirm the workload SKUs and VM quotas in East US 2 and Central US. The defaults include Premium App Service workers, VM Scale Sets, NAT gateways, and two provisioned SQL databases. Verify that Encryption at Host is registered in the subscription. The operator running the bootstrap needs permission to create resources, register the required Azure providers, and assign the scoped roles.
 
-The checkout scale sets and SQL initialization VM default to `Standard_D2s_v6`, with two vCPUs each. With `bootstrap_sql` enabled, the first provision needs six available Dsv6 vCPUs in East US 2 and four in Central US. After SQL initialization and VM removal, the checkout tier can use up to eight Dsv6 vCPUs per region. Check both the family and total regional quotas. [Dsv6 VM sizes](https://learn.microsoft.com/en-us/azure/virtual-machines/sizes/general-purpose/dsv6-series) · [Azure VM quotas](https://learn.microsoft.com/en-us/azure/virtual-machines/quotas)
+The checkout scale sets and SQL initialization VM default to `Standard_D2s_v6`, with two vCPUs each. With `bootstrap_sql` enabled, the first provision needs six available vCPUs in East US 2 and four in Central US. After SQL initialization and VM removal, the checkout tier can use up to eight vCPUs per region. Check both the selected family quota and the total regional quota in each region. [Dsv6 VM sizes](https://learn.microsoft.com/en-us/azure/virtual-machines/sizes/general-purpose/dsv6-series) · [Azure VM quotas](https://learn.microsoft.com/en-us/azure/virtual-machines/quotas)
 
-Dsv6 compute uses Accelerated Networking and distinct Azure resource names. Review the provision plan for replacements of existing Dsv5 compute resources so that Azure can deploy with a compatible NVMe controller. [Azure v6 migration guidance](https://learn.microsoft.com/en-us/azure/virtual-machines/migration/sizes/sizes-v6-v7-migration-plan)
+To use a regional Dsv5 quota, set the repository variable `LAB_VM_SIZES` to `{"eastus2":"Standard_D2s_v5"}` for East US 2. Each override affects the specified region. The temporary SQL VM uses the East US 2 size. With that VM present, a `Standard_D2s_v5` checkout scale set can grow to three instances in East US 2, keeping the total at eight vCPUs. The maximum returns to four after the initialization VM is removed. For a terminal deployment, use `vm_size_overrides = { eastus2 = "Standard_D2s_v5" }` in your Terraform variables file. [Dsv5 VM sizes](https://learn.microsoft.com/en-us/azure/virtual-machines/sizes/general-purpose/dsv5-series)
+
+Dsv6 compute uses Accelerated Networking and distinct Azure resource names. Review the replacement actions in the provision plan when switching a region between Dsv5 and Dsv6 so that Azure can create the scale set with the correct storage controller. [Azure v6 migration guidance](https://learn.microsoft.com/en-us/azure/virtual-machines/sizes/lifecycle/sizes-v6-v7-modernization-plan)
+
+The storefront uses two zone-redundant Linux P1v3 workers per region and can scale to four. If Azure reports zero effective quota during plan creation while My quotas shows available workers, give Azure Support the exact SKU, region, and deployment error. [App Service zone redundancy](https://learn.microsoft.com/en-us/azure/app-service/configure-zone-redundancy) · [App Service quota troubleshooting](https://learn.microsoft.com/en-us/troubleshoot/azure/app-service/troubleshoot-non-zone-redundant-quota-requests)
 
 The CLI checks below are optional. You can also verify the subscription and feature in the Azure portal.
 
@@ -69,6 +73,7 @@ Under **Settings → Environments**, create `azure-lab-plan` and `azure-lab`. Se
 | `LAB_SSH_PUBLIC_KEY` | Repository variable | A valid RSA SSH **public** key for private VM provisioning. |
 | `LAB_WRITE_KEY_SHA256` | Repository variable | SHA-256 hash of the test checkout code. |
 | `LAB_WRITE_KEY` | `azure-lab` environment secret | The random test checkout code used by the deployment smoke test and game-day observer. |
+| `LAB_VM_SIZES` | Repository variable, optional | JSON map of regional VM sizes. For example, `{"eastus2":"Standard_D2s_v5"}`. Omitted regions use the Terraform default. |
 | `LAB_PUBLIC_HOST` | Repository variable | Shared hostname for the game-day workflow, without a scheme or path. |
 
 ### Use the existing Entra app registration

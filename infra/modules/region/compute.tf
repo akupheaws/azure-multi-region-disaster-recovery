@@ -215,7 +215,7 @@ resource "azurerm_linux_web_app" "storefront" {
 resource "azurerm_monitor_autoscale_setting" "regional" {
   for_each = {
     web = { id = azurerm_service_plan.web.id, metric = "CpuPercentage", max = var.web_max_workers }
-    api = { id = azurerm_linux_virtual_machine_scale_set.api.id, metric = "Percentage CPU", max = 4 }
+    api = { id = azurerm_linux_virtual_machine_scale_set.api.id, metric = "Percentage CPU", max = var.api_max_instances }
   }
 
   name                = "${var.name}-${each.key}-autoscale"

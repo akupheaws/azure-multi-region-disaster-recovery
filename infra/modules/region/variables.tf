@@ -19,6 +19,11 @@ variable "use_dsv6" {
   default     = false
   description = "Use the Dsv6 scale set name and enable Accelerated Networking."
 }
+variable "api_max_instances" {
+  type        = number
+  default     = 4
+  description = "Maximum checkout scale set instances for Azure Monitor autoscale."
+}
 variable "zone_redundant" { type = bool }
 variable "web_max_workers" { type = number }
 variable "tags" { type = map(string) }

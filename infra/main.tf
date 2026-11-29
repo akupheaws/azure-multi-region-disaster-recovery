@@ -12,8 +12,13 @@ locals {
   api_dir       = "${path.module}/../app/checkout-api"
   init_script   = "${path.module}/cloud-init/install-node.sh"
 
-  use_dsv6      = can(regex("(?i)^Standard_D[0-9]+s_v6$", var.vm_size))
-  sql_init_name = "${var.prefix}-sql-init${local.use_dsv6 ? "-dsv6" : ""}"
+  vm_sizes = {
+    for region in keys(local.regions) : region => lookup(var.vm_size_overrides, region, var.vm_size)
+  }
+  use_dsv6 = {
+    for region, size in local.vm_sizes : region => can(regex("(?i)^Standard_D[0-9]+s_v6$", size))
+  }
+  sql_init_name = "${var.prefix}-sql-init${local.use_dsv6[local.primary] ? "-dsv6" : ""}"
 }
 
 data "azurerm_client_config" "current" {}
@@ -54,13 +59,15 @@ module "region" {
   write_access_sha256    = trimspace(var.write_access_sha256)
   sql_host               = local.sql_listener
   sql_database           = local.database_name
-  vm_size                = var.vm_size
-  use_dsv6               = local.use_dsv6
-  zone_redundant         = var.zone_redundant
-  web_max_workers        = var.web_max_workers
-  tags                   = local.tags
-  api_dir                = abspath(local.api_dir)
-  install_script         = abspath(local.init_script)
+  vm_size                = local.vm_sizes[each.key]
+  use_dsv6               = local.use_dsv6[each.key]
+  # Reserve two of the eight East US 2 Dsv5 vCPUs for the initialization VM.
+  api_max_instances = var.bootstrap_sql && each.key == local.primary && lower(local.vm_sizes[each.key]) == "standard_d2s_v5" ? 3 : 4
+  zone_redundant    = var.zone_redundant
+  web_max_workers   = var.web_max_workers
+  tags              = local.tags
+  api_dir           = abspath(local.api_dir)
+  install_script    = abspath(local.init_script)
 }
 
 resource "azurerm_virtual_network_peering" "east_to_central" {

@@ -97,3 +97,22 @@ run "ci_uses_bootstrap_resource_group_scopes" {
     error_message = "Workload state must use the resource group scopes originally granted by ci-bootstrap."
   }
 }
+
+run "east_us_2_can_use_dsv5" {
+  command = plan
+
+  variables {
+    bootstrap_sql     = true
+    vm_size_overrides = { eastus2 = "Standard_D2s_v5" }
+  }
+
+  assert {
+    condition = (
+      module.region["eastus2"].api_vmss_name == "northlinetest-eastus2-api" &&
+      module.region["centralus"].api_vmss_name == "northlinetest-centralus-api-dsv6" &&
+      azurerm_linux_virtual_machine.sql_bootstrap[0].size == "Standard_D2s_v5" &&
+      !azurerm_network_interface.sql_bootstrap[0].accelerated_networking_enabled
+    )
+    error_message = "The regional override must select Dsv5 in East US 2, including the initialization VM."
+  }
+}
