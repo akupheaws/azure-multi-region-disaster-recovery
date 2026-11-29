@@ -16,12 +16,15 @@ const tf = [
   "  fs.writeFileSync(args.find(arg => arg.startsWith('-out=')).slice(5), 'saved-plan-bytes');",
   "  process.exit(Number(process.env.FAKE_PLAN_STATUS || '2'));",
   '}',
+  "if (command === 'show' && args.length === 3) {",
+  "  console.log(process.env.FAKE_TF_STATE || '{}');",
+  '  process.exit(0);',
+  '}',
   "if (command === 'show') {",
   "  const type = process.env.FAKE_GROUP_DELETION ? 'azurerm_resource_group' : 'azurerm_linux_web_app';",
   "  const actions = process.env.FAKE_GROUP_DELETION ? ['delete'] : ['create'];",
   "  console.log(JSON.stringify({resource_changes: [{type, mode: 'managed', address: type + '.lab', change: {actions, after: {private: 'never-print-me'}}}]}));",
   '}',
-  "if (command === 'output') console.log(process.env.FAKE_TF_OUTPUTS || '{}');",
   "if (command === 'apply') fs.writeFileSync(process.env.FAKE_APPLIED, fs.readFileSync(args.at(-1)));",
 ].join('\n');
 const az = [
@@ -125,14 +128,17 @@ test('protects standalone state and excludes resource groups from teardown', con
   assert.match(standalone.stderr, /contains standalone Terraform state/);
 });
 
-test('checks the SQL writer again at apply and permits an interrupted teardown to resume', context => {
+test('checks the SQL writer from state without outputs and permits an interrupted teardown to resume', context => {
   const { env, run } = fixture(context);
   const inputs = {
     CONFIRM_LAB_REMOVAL: 'true',
-    FAKE_TF_OUTPUTS: JSON.stringify({
-      database: { value: { original_region: 'eastus2', failover_group: 'lab-group' } },
-      regions: { value: { eastus2: { resource_group: 'lab-eastus2', sql_server: 'lab-sql' } } },
-    }),
+    FAKE_TF_STATE: JSON.stringify({ values: { root_module: { resources: [{
+      address: 'azurerm_mssql_failover_group.checkout',
+      values: {
+        name: 'lab-group',
+        server_id: `/subscriptions/${env.ARM_SUBSCRIPTION_ID}/resourceGroups/lab-eastus2/providers/Microsoft.Sql/servers/lab-sql`,
+      },
+    }] } } }),
     FAKE_SQL_SERVERS: JSON.stringify([{ name: 'lab-sql' }]),
     FAKE_SQL_GROUPS: JSON.stringify([{ name: 'lab-group', replicationRole: 'Primary' }]),
   };

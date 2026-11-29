@@ -33,14 +33,21 @@ storage() {
 }
 
 check_destroy_target() {
-  local outputs database original group rg sql server_exists role
-  outputs=$(tf output -json)
-  database=$(jq -c '.database.value // empty' <<< "$outputs")
-  if [[ -z "$database" ]]; then return; fi
-  original=$(jq -er '.original_region' <<< "$database")
-  group=$(jq -er '.failover_group' <<< "$database")
-  rg=$(jq -er --arg region "$original" '.regions.value[$region].resource_group' <<< "$outputs")
-  sql=$(jq -er --arg region "$original" '.regions.value[$region].sql_server' <<< "$outputs")
+  local target group server_id rg sql server_exists role
+  # An interrupted apply can leave resources in state without complete outputs.
+  target=$(tf show -json | jq -r '
+    .values.root_module.resources[]?
+    | select(.address == "azurerm_mssql_failover_group.checkout")
+    | [.values.name, .values.server_id] | @tsv
+  ')
+  if [[ -z "$target" ]]; then return; fi
+  IFS=$'\t' read -r group server_id <<< "$target"
+  if [[ -z "$group" || ! "$server_id" =~ ^/subscriptions/([^/]+)/resourceGroups/([^/]+)/providers/Microsoft\.Sql/servers/([^/]+)$ || "${BASH_REMATCH[1]}" != "$ARM_SUBSCRIPTION_ID" ]]; then
+    echo 'The SQL failover group in state does not identify the original server in this subscription.' >&2
+    return 1
+  fi
+  rg=${BASH_REMATCH[2]}
+  sql=${BASH_REMATCH[3]}
   server_exists=$(az sql server list --resource-group "$rg" -o json --only-show-errors |
     jq -r --arg server "$sql" 'any(.[]; .name == $server)')
   if [[ "$server_exists" == false ]]; then return; fi
