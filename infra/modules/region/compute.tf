@@ -1,4 +1,7 @@
 locals {
+  # A fresh scale set lets Azure select the compatible controller for Dsv6.
+  api_vmss_name = "${var.name}-api${var.use_dsv6 ? "-dsv6" : ""}"
+
   api_files = [
     for name in ["package.json", "package-lock.json", "order.mjs", "sql-store.mjs", "server.mjs"] : {
       path        = "/opt/checkout/${name}"
@@ -72,10 +75,10 @@ resource "azurerm_user_assigned_identity" "api" {
 }
 
 resource "azurerm_linux_virtual_machine_scale_set" "api" {
-  name                            = "${var.name}-api"
+  name                            = local.api_vmss_name
   resource_group_name             = local.resource_group_name
   location                        = var.location
-  computer_name_prefix            = "${var.name}-api"
+  computer_name_prefix            = local.api_vmss_name
   sku                             = var.vm_size
   instances                       = 2
   admin_username                  = "azureuser"
@@ -114,8 +117,9 @@ resource "azurerm_linux_virtual_machine_scale_set" "api" {
   boot_diagnostics {}
 
   network_interface {
-    name    = "private"
-    primary = true
+    name                          = "private"
+    primary                       = true
+    enable_accelerated_networking = var.use_dsv6
 
     ip_configuration {
       name                                   = "private"

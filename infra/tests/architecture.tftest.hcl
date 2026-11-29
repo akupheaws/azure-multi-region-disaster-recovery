@@ -54,6 +54,13 @@ run "two_private_database_paths_and_priority_failover" {
     condition     = module.region["eastus2"].api_load_balancer_ip != module.region["centralus"].api_load_balancer_ip && length(azurerm_linux_virtual_machine.sql_bootstrap) == 0
     error_message = "Each region must use its own private load balancer, and the SQL admin VM must default to disabled."
   }
+
+  assert {
+    condition = alltrue([
+      for location, region in module.region : region.api_vmss_name == "northlinetest-${location}-api-dsv6"
+    ])
+    error_message = "The default VM family must use a fresh Dsv6 scale set name in both regions."
+  }
 }
 
 run "bootstrap_is_private_and_optional" {
@@ -66,6 +73,15 @@ run "bootstrap_is_private_and_optional" {
   assert {
     condition     = length(azurerm_linux_virtual_machine.sql_bootstrap) == 1 && azurerm_linux_virtual_machine.sql_bootstrap[0].disable_password_authentication && one(azurerm_network_interface.sql_bootstrap[0].ip_configuration).public_ip_address_id == null
     error_message = "The optional bootstrap VM must use the private NIC and key-based provisioning."
+  }
+
+  assert {
+    condition = (
+      azurerm_linux_virtual_machine.sql_bootstrap[0].size == "Standard_D2s_v6" &&
+      azurerm_linux_virtual_machine.sql_bootstrap[0].disk_controller_type == "NVMe" &&
+      azurerm_network_interface.sql_bootstrap[0].accelerated_networking_enabled
+    )
+    error_message = "The Dsv6 bootstrap VM must use NVMe and Accelerated Networking."
   }
 }
 

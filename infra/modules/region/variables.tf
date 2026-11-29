@@ -14,6 +14,11 @@ variable "write_access_sha256" { type = string }
 variable "sql_host" { type = string }
 variable "sql_database" { type = string }
 variable "vm_size" { type = string }
+variable "use_dsv6" {
+  type        = bool
+  default     = false
+  description = "Use the Dsv6 scale set name and enable Accelerated Networking."
+}
 variable "zone_redundant" { type = bool }
 variable "web_max_workers" { type = number }
 variable "tags" { type = map(string) }

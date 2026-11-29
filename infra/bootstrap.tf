@@ -47,10 +47,11 @@ locals {
 resource "azurerm_network_interface" "sql_bootstrap" {
   count = var.bootstrap_sql ? 1 : 0
 
-  name                = "${var.prefix}-sql-init-nic"
-  resource_group_name = module.region[local.primary].resource_group
-  location            = local.primary
-  tags                = local.tags
+  name                           = "${local.sql_init_name}-nic"
+  resource_group_name            = module.region[local.primary].resource_group
+  location                       = local.primary
+  accelerated_networking_enabled = local.use_dsv6
+  tags                           = local.tags
 
   ip_configuration {
     name                          = "private"
@@ -62,10 +63,11 @@ resource "azurerm_network_interface" "sql_bootstrap" {
 resource "azurerm_linux_virtual_machine" "sql_bootstrap" {
   count = var.bootstrap_sql ? 1 : 0
 
-  name                            = "${var.prefix}-sql-init"
+  name                            = local.sql_init_name
   resource_group_name             = module.region[local.primary].resource_group
   location                        = local.primary
   size                            = var.vm_size
+  disk_controller_type            = local.use_dsv6 ? "NVMe" : null
   admin_username                  = "azureuser"
   disable_password_authentication = true
   encryption_at_host_enabled      = true

@@ -34,7 +34,7 @@ variable "bootstrap_sql" {
 
 variable "vm_size" {
   type        = string
-  default     = "Standard_D2s_v5"
+  default     = "Standard_D2s_v6"
   description = "VM size for the checkout API and temporary bootstrap VM."
 }
 

@@ -11,6 +11,9 @@ locals {
   tags          = { workload = "black-friday-checkout-lab", environment = "lab", managed_by = "terraform" }
   api_dir       = "${path.module}/../app/checkout-api"
   init_script   = "${path.module}/cloud-init/install-node.sh"
+
+  use_dsv6      = can(regex("(?i)^Standard_D[0-9]+s_v6$", var.vm_size))
+  sql_init_name = "${var.prefix}-sql-init${local.use_dsv6 ? "-dsv6" : ""}"
 }
 
 data "azurerm_client_config" "current" {}
@@ -52,6 +55,7 @@ module "region" {
   sql_host               = local.sql_listener
   sql_database           = local.database_name
   vm_size                = var.vm_size
+  use_dsv6               = local.use_dsv6
   zone_redundant         = var.zone_redundant
   web_max_workers        = var.web_max_workers
   tags                   = local.tags

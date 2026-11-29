@@ -8,6 +8,10 @@ Publish the project to `akupheaws/azure-multi-region-disaster-recovery` and prot
 
 In the Azure lab subscription, confirm the workload SKUs and VM quotas in East US 2 and Central US. The defaults include Premium App Service workers, VM Scale Sets, NAT gateways, and two provisioned SQL databases. Verify that Encryption at Host is registered in the subscription. The operator running the bootstrap needs permission to create resources, register the required Azure providers, and assign the scoped roles.
 
+The checkout scale sets and SQL initialization VM default to `Standard_D2s_v6`, with two vCPUs each. With `bootstrap_sql` enabled, the first provision needs six available Dsv6 vCPUs in East US 2 and four in Central US. After SQL initialization and VM removal, the checkout tier can use up to eight Dsv6 vCPUs per region. Check both the family and total regional quotas. [Dsv6 VM sizes](https://learn.microsoft.com/en-us/azure/virtual-machines/sizes/general-purpose/dsv6-series) · [Azure VM quotas](https://learn.microsoft.com/en-us/azure/virtual-machines/quotas)
+
+Dsv6 compute uses Accelerated Networking and distinct Azure resource names. Review the provision plan for replacements of existing Dsv5 compute resources so that Azure can deploy with a compatible NVMe controller. [Azure v6 migration guidance](https://learn.microsoft.com/en-us/azure/virtual-machines/migration/sizes/sizes-v6-v7-migration-plan)
+
 The CLI checks below are optional. You can also verify the subscription and feature in the Azure portal.
 
 ~~~bash
